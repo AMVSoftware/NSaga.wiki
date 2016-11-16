@@ -2,7 +2,7 @@ NSaga Documentation placeholder
 
 Topics:
 
-* Quick Start
+* [Quick Start](Quick-Start)
 * What is Saga and why?
   * Other Saga implementations and inspirations
   * References
