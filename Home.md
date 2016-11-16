@@ -1,1 +1,14 @@
-Welcome to the NSaga wiki!
+NSaga Documentation placeholder
+
+Topics:
+
+* Quick Start
+* What is Saga and why?
+  * Other Saga implementations and inspirations
+  * References
+* Concepts
+* Configuration
+* Persistence and SQL storage
+* Pipeline hooks
+* Advanced Configuration (message serialisation, saga factory, etc.)
+* Integration with Other Dependency Injection Containers
