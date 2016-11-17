@@ -123,4 +123,174 @@ public class ShoppingBasketSaga : ISaga<ShoppingBasketData>,
 }
 ```
 
-to be continued....
+Once saga is started, it can accept more messages. After initial `IInitiatingSagaMessage` it will receive messages marked as `ISagaMessage`.
+Saga can have multiple different messages as a starting point and multiple messages it receives afterwards. 
+To tell saga that it is capable of handling a message (after initialisation), put `ConsumerOf<>` interface on saga:
+
+```c#
+public class ShoppingBasketData
+{
+    public Guid CustomerId { get; set; }
+    public List<BasketProducts> BasketProducts { get; set; }
+}
+public class AddProductIntoBasket : ISagaMessage
+{
+    public Guid CorrelationId { get; set; }
+
+    public int ProductId { get; set; }
+    public String ProductName { get; set; }
+    public String ItemCount { get; set; }
+    public decimal ItemPrice { get; set; }
+}
+
+
+public class ShoppingBasketSaga : ISaga<ShoppingBasketData>,
+                                  InitiatedBy<StartShopping>,
+                                  ConsumerOf<AddProductIntoBasket>
+{
+    // SNIP - for shortness
+
+    public OperationResult Consume(AddProductIntoBasket message)
+    {
+        SagaData.BasketProducts.Add(new BasketProducts()
+        {
+            ProductId = message.ProductId,
+            ProductName = message.ProductName,
+            ItemCount = message.ItemCount,
+            ItemPrice = message.ItemPrice,
+        });
+        return new OperationResult(); // no possibility to fail here
+    }
+}
+
+```
+
+## Injecting Dependencies
+
+Sagas can have dependencies injected through controller. If you are using basic configuration with internal container, you need to register the dependencies with the container.
+
+For example let's say we want to remind our customers that they have items in their basket and have not checked out, possibly offer them a discount.
+We need to inject `ICustomerRepository` to retrieve customer email and `IEmailService` to actually send the email. For that we need to register these services with internal container:
+
+```c#
+static void Main(string[] args)
+{
+    var builder = Wireup.UseInternalContainer()
+                        .UseSqlServer()
+                        .WithConnectionStringName("NSagaDatabase");
+    builder.Register(typeof(IEmailService), typeof(ConsoleEmailService));
+    builder.Register(typeof(ICustomerRepository), typeof(SimpleCustomerRepository));
+
+    var mediator = builder.ResolveMediator();
+    var repository = builder.ResolveRepository();
+}
+```
+
+After these services are registered, you can add them to your saga controller and add another method to consume the new message:
+
+```c#
+public class ShoppingBasketSaga : ISaga<ShoppingBasketData>,
+                                  InitiatedBy<StartShopping>,
+                                  ConsumerOf<AddProductIntoBasket>
+{
+    public Guid CorrelationId { get; set; }
+    public Dictionary<string, string> Headers { get; set; }
+    public ShoppingBasketData SagaData { get; set; }
+
+    private readonly IEmailService emailService;
+    private readonly ICustomerRepository customerRepository;
+
+    public ShoppingBasketSaga(IEmailService emailService, ICustomerRepository customerRepository)
+    {
+        this.emailService = emailService;
+        this.customerRepository = customerRepository;
+        Headers = new Dictionary<string, string>();
+        SagaData = new ShoppingBasketData();
+    }
+
+    // SNIP - same as before
+
+    public OperationResult Consume(NotifyCustomerAboutBasket message)
+    {
+        if (!SagaData.BasketCheckedout)
+        {
+            var customer = customerRepository.Find(SagaData.CustomerId);
+            if (String.IsNullOrEmpty(customer.Email))
+            {
+                return new OperationResult("No email recorded for the customer - unable to send message");
+            }
+
+            try
+            {
+                var emailMessage =
+                    $"We see your basket is not checked-out. We offer you a 15% discount if you go ahead with the checkout. Please visit https://www.example.com/ShoppingBasket/{CorrelationId}";
+                emailService.SendEmail(customer.Email, "Checkout not complete", emailMessage);
+            }
+            catch (Exception exception)
+            {
+                return new OperationResult($"Failed to send email: {exception}");
+            }
+        }
+        return new OperationResult(); // operation successful
+    }
+}
+```
+
+## Using Saga
+
+Now our saga is ready to be used. Let's put it in action:
+
+```c#
+class Program
+{
+    static void Main(string[] args)
+    {
+        var builder = Wireup.UseInternalContainer()
+                            .UseSqlServer()
+                            .WithConnectionStringName("NSagaDatabase");
+
+        // register dependencies for sagas
+        builder.Register(typeof(IEmailService), typeof(ConsoleEmailService));
+        builder.Register(typeof(ICustomerRepository), typeof(SimpleCustomerRepository));
+
+        var mediator = builder.ResolveMediator(); 
+
+        var correlationId = Guid.NewGuid();
+
+        // start the shopping.
+        mediator.Consume(new StartShopping()
+        {
+            CorrelationId = correlationId,
+            CustomerId = Guid.NewGuid(),
+        });
+
+        // add a product into the basket
+        mediator.Consume(new AddProductIntoBasket()
+        {
+            CorrelationId = correlationId,
+            ProductId = 1,
+            ProductName = "Magic Dust",
+            ItemCount = 42,
+            ItemPrice = 42.42M,
+        });
+
+        // retrieve the saga from the storage
+        var repository = builder.ResolveRepository();
+        var saga = repository.Find<ShoppingBasketSaga>(correlationId);
+
+        // you can access saga data this way
+        if (saga.SagaData.BasketCheckedout)
+        {
+            // and issue another message
+            mediator.Consume(new NotifyCustomerAboutBasket() { CorrelationId = correlationId });
+        }
+
+        Console.WriteLine("Press any key to exit");
+        Console.ReadKey();
+    }
+}
+```
+
+Full code for this sample is available on [NSaga.Samples](https://github.com/AMVSoftware/NSaga.Samples/tree/master/BasicUsage) repository
+
+For more informaton on the usage/configuration please check other pages.
