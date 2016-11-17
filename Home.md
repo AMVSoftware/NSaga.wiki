@@ -7,7 +7,7 @@ In case you are wondering, "Saga" here means a long running transaction; some op
 ## Index
 
 * [Quick Start](Quick-Start)
-* [What is Saga and why? Concepts Explained](What-is-Saga-and-Why%3F-Concepts-Explained)
+* [What is Saga and why? Concepts Explained](Concepts-Explained)
 * [Configuration](Configuration)
 * [Persistence and SQL storage](Persistence)
 * [Pipeline Hooks](Pipeline-Hooks)
