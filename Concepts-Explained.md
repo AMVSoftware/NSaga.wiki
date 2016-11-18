@@ -26,7 +26,9 @@ For my original purposes adding a service bus to my project was an overkill. Ins
 A lot of ideas have been _stolen_ from the frameworks above. API is very similar to NServiceBus and some ideas in code have been borrowed from Rhino Service Bus. For that I'm thankful to these projects.
 
 
+## NSaga specifics
 
+to be continued
 
 # References
 
