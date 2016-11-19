@@ -11,8 +11,8 @@ I'm more in favour of the last one and that's how I've been building this framew
 NSaga allows you to complete multi-step operation or activity. This slightly differs from the classic "long-running transaction", 
 but I'm still not sure what that means *exactly*. So for the purpose of this framework I propose this definition:
 
-> Saga is a multi-step operation or activity that has persisted state and is operated by messages. 
-Saga defines behaviour and state, but keeps them distinctly separated.
+> **Saga is a multi-step operation or activity that has persisted state and is operated by messages. 
+Saga defines behaviour and state, but keeps them distinctly separated.**
 
 ## Other Saga Frameworks
 
@@ -82,6 +82,7 @@ public class SimpleMessage : ISagaMessage
 
 Some points to note:
 
+* The definition above talks about separation of behaviour and state. `SagaData` is your state. All the `Consume(TMessage)` methods are your behaviour. Also behaviour can be implemented by dependent services/classed injected into your saga (see below for details)
 * `SagaStorage` class must be a simple POCO class that is easy to serialise. Default serialisation is done by Newtonsoft.Json, but that can be replaced during configuration time.
 * `CorrelationId` is the unique identifier for a saga. And each message is matched to a saga by this id. `CorrelationId` must be set by the client in the first initiating message. If message comes in with empty CorrelationId, you will receive an exception.
 * Dictionary `Headers` is yours to fill with whatever additional information you need - this is supposed to contain metadata. See [Pipeline Hooks](Pipeline-Hooks) for more details.
@@ -145,6 +146,9 @@ if (result.IsSuccessful)
 ```
 This gives you a lot more control over your sagas, but can also break the defined saga lifecycle. I don't recommend going this way, unless you know what you are doing.
 
+
+## Injecting Dependencies into Sagas
+TBA
 
 # References
 
