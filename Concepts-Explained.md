@@ -184,17 +184,6 @@ builder.Register(typeof(IEmailService), typeof(ConsoleEmailService));
 builder.Register(typeof(ICustomerRepository), typeof(SimpleCustomerRepository));
 ```
 
-Or if you choose to you can store mediator builder in a static reference for easier global access:
-
-```c#
-SagaMediatorBuilder.Current
-                   .UseSqlServer()
-                   .WithConnectionStringName("NSagaDatabase");
-
-var sagaMediator = SagaMediatorBuilder.Current.ResolveMediator();
-```
-
-
 
 # References
 
