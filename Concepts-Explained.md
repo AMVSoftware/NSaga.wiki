@@ -30,6 +30,8 @@ A lot of ideas have been _stolen_ from the frameworks above. API is very similar
 
 Unlike the frameworks above, there is no bus in NSaga. All the operations by saga are done in the same thread as the client code that sent the message. Instead of a bus, NSaga uses a mediator, defined by `ISagaMediator`. Mediator can receive messages of type `IInitiatingMessage` and `ISagaMessage`.
 
+Unlike in [MassTransit](https://github.com/MassTransit/MassTransit) there is no state-machine involved. It is down to you to implement control over the state of the saga and what it can and can not do at any point in life. If you need state-machine-like saga, perhaps you should use MassTransit.
+
 To define a saga you need to use `ISaga<TSagaData>` interface on a class, where `TSagaData` is a class name for the state. Here is a very simple saga:
 
  ```c#
@@ -148,7 +150,51 @@ This gives you a lot more control over your sagas, but can also break the define
 
 
 ## Injecting Dependencies into Sagas
-TBA
+
+Sagas can have dependencies injected into them - same as any operation class you would expect in environment served by a IoC container. NSaga comes with internal container ([TinyIoC](https://github.com/grumpydev/TinyIoC) which is awesome by the way!) that works fine for basic configuration and light-weight useage. If you already have your DI implemented, NSaga can integrate with your container - see [Integration With Other DI Containers](Integration-With-Other-DI-Containers).
+
+Dependencies injection can only happen through saga constructor:
+
+```c#
+public class ShoppingBasketSaga : ISaga<ShoppingBasketData>, 
+    InitiatedBy<StartShopping>,
+    ConsumerOf<AddProductIntoBasket>,
+    ConsumerOf<NotifyCustomerAboutBasket>
+{
+    public Guid CorrelationId { get; set; }
+    public Dictionary<string, string> Headers { get; set; }
+    public ShoppingBasketData SagaData { get; set; }
+
+    private readonly IEmailService emailService;
+    private readonly ICustomerRepository customerRepository;
+
+    public ShoppingBasketSaga(IEmailService emailService, ICustomerRepository customerRepository)
+    {
+        this.emailService = emailService;
+        this.customerRepository = customerRepository;
+    }
+```
+
+But these services must be registered during configuration:
+
+```c#
+var builder = Wireup.UseInternalContainer();
+
+builder.Register(typeof(IEmailService), typeof(ConsoleEmailService));
+builder.Register(typeof(ICustomerRepository), typeof(SimpleCustomerRepository));
+```
+
+Or if you choose to you can store mediator builder in a static reference for easier global access:
+
+```c#
+SagaMediatorBuilder.Current
+                   .UseSqlServer()
+                   .WithConnectionStringName("NSagaDatabase");
+
+var sagaMediator = SagaMediatorBuilder.Current.ResolveMediator();
+```
+
+
 
 # References
 
