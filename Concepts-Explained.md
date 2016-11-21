@@ -190,3 +190,4 @@ builder.Register(typeof(ICustomerRepository), typeof(SimpleCustomerRepository));
 1. [SAGAS by Hector Garcaa-Molrna, Kenneth Salem](http://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
 2. [SOA Patterns, ch.5.4 Sagas, Arnon Rotem-Gal-Oz](http://www.rgoarchitects.com/Files/SOAPatterns/Saga.pdf)
 3. [Clarifying the Saga pattern](http://kellabyte.com/2012/05/30/clarifying-the-saga-pattern/)
+4. [Saga implementation patterns – variations, Jimmy Bogard](https://lostechies.com/jimmybogard/2013/03/21/saga-implementation-patterns-variations/)
