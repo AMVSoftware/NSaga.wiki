@@ -1,4 +1,4 @@
-# Pipelie Hooks
+# Pipeline Hooks
 
 Pipeline hooks are hooks that you can inject your processors into the pipeline of messages. Pipline hooks is defined by `IPipelineHook`. But you can also implement `BasePipelineHook` which is an empty abstract class implementing `IPipelineHook` but you won't have to have empty methods that you don't want to implement. 
 
