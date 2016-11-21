@@ -14,3 +14,7 @@ In case you are wondering, "Saga" here means a long running transaction; some op
 * [Integration with Other Dependency Injection Containers](Integration-With-Other-DI-Containers)
 
 Aim of this documentation is to answer your questions as quickly as possible, so I'll try to make it short and dry. Please feel free to create an issue to start a discussion. You can also reach me on Twitter: [@trailmax](https://twitter.com/trailmax). 
+
+## Samples
+
+There are a few samples available in [GitHub](https://github.com/AMVSoftware/NSaga.Samples) repository
