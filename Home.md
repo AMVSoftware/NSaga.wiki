@@ -12,6 +12,7 @@ In case you are wondering, "Saga" here means a long running transaction; some op
 * [Persistence and SQL storage](Persistence)
 * [Pipeline Hooks](Pipeline-Hooks)
 * [Integration with Other Dependency Injection Containers](Integration-With-Other-DI-Containers)
+* [Diagnostics](Diagnostics)
 
 Aim of this documentation is to answer your questions as quickly as possible, so I'll try to make it short and dry. Please feel free to create an issue to start a discussion. You can also reach me on Twitter: [@trailmax](https://twitter.com/trailmax). 
 
