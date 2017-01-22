@@ -40,8 +40,43 @@ var builder = Wireup.UseInternalContainer()
 
 If you are using your own DI container, you'll need to bear in mind that `SqlSagaRepository` takes a dependency that was not mentioned before: `IConnectionFactory`. There is a default implmentation provided `ConnectionFactory` that creates an open connection to SQL Server - just register this with your container.
 
-## Database Schema
+### Database Schema
 
 To create all the required tables for NSaga you need to execute `install.sql` - this will create separate schema called `NSaga` and will create 2 tables: `NSaga.Sagas` and `NSaga.Headers`. You only need to do this once for setting up.
 
+
+## Azure Table Persistence
+You can also use Azure Tables to store your sagas. For that you'll need to install  NuGet `NSaga.AzureTables`.
+
+If you are using internal DI container, configuration goes like this:
+
+    using System;
+    using NSaga;
+    using NSaga.AzureTables;
+
+    // You need Azure Storage emulator running to run this
+    var connectionString = "UseDevelopmentStorage=true";
+    var builder = Wireup.UseInternalContainer()
+                        .UseRepository<AzureTablesSagaRepository>()
+                        .Register(typeof(ITableClientFactory), new TableClientFactory(connectionString));
+
+If you are using your own DI container, you need to register class `AzureTablesSagaRepository` as `ISagaRepository` and class `TableClientFactory` as `ITableClientFactory`. `ITableClientFactory` can be registered as a singleton - the only thing it holds is a connection string.
+
+Sample configuration for SimpleInjector should look like:
+
+    using System;
+    using NSaga;
+    using NSaga.AzureTables;
+    using NSaga.SimpleInjector;
+    using SimpleInjector;
+
+    var container = new Container();
+    container.RegisterNSagaComponents();
+    container.UseSagaRepository<AzureTablesSagaRepository>();
+
+    // You need Azure Storage emulator running to run this
+    var connectionString = "UseDevelopmentStorage=true";
+    container.Register<ITableClientFactory>(() => new TableClientFactory(connectionString), Lifestyle.Singleton);
+
+    sagaMediator = container.GetInstance<ISagaMediator>();
 
