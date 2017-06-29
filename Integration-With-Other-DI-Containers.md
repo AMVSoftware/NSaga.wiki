@@ -50,6 +50,22 @@ var repository = container.Resolve<ISagaRepository>();
 
 This registers all sagas with Autofac container, registers Autofac implementation of `ISagaFactory` and overrides storage to be SQL Server.
 
+## Structure Map
+
+There is an adapter to work with structure map. Get it via NuGet: `NSaga.StructureMap`
+
+```c#
+var container = new Container();
+container.RegisterNSagaComponents();
+
+var mediator = container.GetInstance<ISagaMediator>();
+
+var correlationId = Guid.NewGuid();
+var initMessage = new PersonalDetailsVerification(correlationId);
+
+mediator.Consume(initMessage);
+```
+
 ## Other Containers
 
 Currently there are no other container supported. But it is relatively easy to make one, please let us know if you would like to use NSaga with your container of choice - we'll see what we can do. 
